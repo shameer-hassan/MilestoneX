@@ -1,0 +1,31 @@
+node_modules/
+.pnpm-store/
+.env
+.env.*
+!.env.example
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+# contracts
+artifacts/
+cache/
+typechain/
+typechain-types/
+ignition/deployments/chain-31337/
+# envio generated
+services/indexer/generated/
+services/indexer/.envio/
+# playwright
+test-results/
+playwright-report/
+# misc
+.DS_Store
+.vercel
+*.log
+test-results-smoke/
+# submission deliverables (generated locally)
+deliverable/

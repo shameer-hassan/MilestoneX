@@ -1,0 +1,114 @@
+Slither 0.11.6 — D3 optimized tree, 2026-11-27
+Command (packages/contracts): rm -rf artifacts cache && npx hardhat build --no-tests --quiet && slither . --compile-force-framework hardhat --hardhat-ignore-compile --filter-paths "node_modules|test-helpers"
+Result: 33 findings; identical (detector + description, line numbers normalised) to the same command on tag gas-baseline (33). Triage: docs/TEST_RESULTS.md D3 and DEC-C28.
+-----
+
+Detector: incorrect-equality
+EscrowGovernance.timeoutsEnabledAt() (contracts/governance/EscrowGovernance.sol#85-89) uses a dangerous strict equality:
+	- pausedAt == 0 (contracts/governance/EscrowGovernance.sol#86)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities
+
+Detector: uninitialized-local
+ProjectRegistry.createAgreement(AgreementParams,MilestoneInput[]).total (contracts/registry/ProjectRegistry.sol#109) is a local variable never initialized
+ProjectRegistry.cancelAgreement(uint256).reason (contracts/registry/ProjectRegistry.sol#177) is a local variable never initialized
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#uninitialized-local-variables
+
+Detector: unused-return
+MilestoneEscrow.fund(uint256) (contracts/escrow/MilestoneEscrow.sol#87-103) ignores return value by registry.onEscrowFunded(agreementId) (contracts/escrow/MilestoneEscrow.sol#102)
+MilestoneEscrow.submitMilestone(uint256,uint256,bytes32,string) (contracts/escrow/MilestoneEscrow.sol#126-148) ignores return value by (None,dueDate) = registry.getMilestoneTerms(agreementId,milestoneId) (contracts/escrow/MilestoneEscrow.sol#139)
+MilestoneEscrow.markDisputed(uint256,uint256,address) (contracts/escrow/MilestoneEscrow.sol#259-283) ignores return value by (amount,None) = registry.getMilestoneTerms(agreementId,milestoneId) (contracts/escrow/MilestoneEscrow.sol#279)
+MilestoneEscrow.settleDispute(uint256,uint256,uint256,uint256,bool) (contracts/escrow/MilestoneEscrow.sol#291-311) ignores return value by (amount,None) = registry.getMilestoneTerms(agreementId,milestoneId) (contracts/escrow/MilestoneEscrow.sol#300)
+MilestoneEscrow._approve(uint256,uint256,AgreementView,MilestoneEscrow.MilestoneState,bool) (contracts/escrow/MilestoneEscrow.sol#401-415) ignores return value by (amount,None) = registry.getMilestoneTerms(agreementId,milestoneId) (contracts/escrow/MilestoneEscrow.sol#408)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unused-return
+
+Detector: reentrancy-benign
+Reentrancy in DisputeResolver.openDispute(uint256,uint256,bytes32,string) (contracts/disputes/DisputeResolver.sol#72-99):
+	External calls:
+	- amount = escrow.markDisputed(agreementId,milestoneId,msg.sender) (contracts/disputes/DisputeResolver.sol#82)
+	State variables written after the call(s):
+	- d.agreementId = agreementId (contracts/disputes/DisputeResolver.sol#87)
+	- d.milestoneId = uint8(milestoneId) (contracts/disputes/DisputeResolver.sol#88)
+	- d.openedBy = msg.sender (contracts/disputes/DisputeResolver.sol#89)
+	- d.status = DisputeStatus.Open (contracts/disputes/DisputeResolver.sol#90)
+	- d.openedAt = uint64(block.timestamp) (contracts/disputes/DisputeResolver.sol#91)
+	- d.deadline = uint64(deadline) (contracts/disputes/DisputeResolver.sol#92)
+	- d.amount = uint128(amount) (contracts/disputes/DisputeResolver.sol#93)
+	- disputeId = ++ disputeCount (contracts/disputes/DisputeResolver.sol#84)
+	- disputeIdOf[agreementId][milestoneId] = disputeId (contracts/disputes/DisputeResolver.sol#94)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-3
+
+Detector: reentrancy-events
+Reentrancy in DisputeResolver.openDispute(uint256,uint256,bytes32,string) (contracts/disputes/DisputeResolver.sol#72-99):
+	External calls:
+	- amount = escrow.markDisputed(agreementId,milestoneId,msg.sender) (contracts/disputes/DisputeResolver.sol#82)
+	Event emitted after the call(s):
+	- DisputeOpened(disputeId,agreementId,milestoneId,msg.sender,amount,uint64(deadline),reasonHash,reasonURI) (contracts/disputes/DisputeResolver.sol#96-98)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-4
+
+Detector: timestamp
+GovernedModule._requireTimeoutsEnabled() (contracts/base/GovernedModule.sol#57-60) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < enabledAt (contracts/base/GovernedModule.sol#59)
+DisputeResolver.resolveDispute(uint256,uint256,bytes32,string) (contracts/disputes/DisputeResolver.sol#123-136) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp >= d.deadline (contracts/disputes/DisputeResolver.sol#131)
+DisputeResolver.resolveByTimeout(uint256) (contracts/disputes/DisputeResolver.sol#141-150) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < d.deadline (contracts/disputes/DisputeResolver.sol#143)
+MilestoneEscrow.fund(uint256) (contracts/escrow/MilestoneEscrow.sol#87-103) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > a.activationDeadline (contracts/escrow/MilestoneEscrow.sol#95)
+MilestoneEscrow.submitMilestone(uint256,uint256,bytes32,string) (contracts/escrow/MilestoneEscrow.sol#126-148) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > dueDate (contracts/escrow/MilestoneEscrow.sol#140)
+MilestoneEscrow.rejectMilestone(uint256,uint256,bytes32,string) (contracts/escrow/MilestoneEscrow.sol#166-181) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp >= reviewEnd (contracts/escrow/MilestoneEscrow.sol#176)
+MilestoneEscrow.approveAfterReviewTimeout(uint256,uint256) (contracts/escrow/MilestoneEscrow.sol#187-198) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < reviewEnd (contracts/escrow/MilestoneEscrow.sol#195)
+MilestoneEscrow.reclaimExpiredMilestone(uint256,uint256) (contracts/escrow/MilestoneEscrow.sol#204-228) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= dueDate (contracts/escrow/MilestoneEscrow.sol#217)
+	- block.timestamp < disputeEnd (contracts/escrow/MilestoneEscrow.sol#220)
+MilestoneEscrow.markDisputed(uint256,uint256,address) (contracts/escrow/MilestoneEscrow.sol#259-283) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp >= reviewEnd (contracts/escrow/MilestoneEscrow.sol#271)
+	- block.timestamp >= disputeEnd (contracts/escrow/MilestoneEscrow.sol#275)
+EscrowGovernance.pause() (contracts/governance/EscrowGovernance.sol#50-60) uses timestamp for comparisons
+	Dangerous comparisons:
+	- pausedAt != 0 (contracts/governance/EscrowGovernance.sol#51)
+	- previousEnd != 0 && block.timestamp < uint256(previousEnd) + PAUSE_COOLDOWN (contracts/governance/EscrowGovernance.sol#54)
+EscrowGovernance.paused() (contracts/governance/EscrowGovernance.sol#69-71) uses timestamp for comparisons
+	Dangerous comparisons:
+	- super.paused() && block.timestamp < uint256(pausedAt) + MAX_PAUSE_DURATION (contracts/governance/EscrowGovernance.sol#70)
+EscrowGovernance.effectiveUnpauseTime() (contracts/governance/EscrowGovernance.sol#75-81) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp >= expiry (contracts/governance/EscrowGovernance.sol#78)
+EscrowGovernance.timeoutsEnabledAt() (contracts/governance/EscrowGovernance.sol#85-89) uses timestamp for comparisons
+	Dangerous comparisons:
+	- pausedAt == 0 (contracts/governance/EscrowGovernance.sol#86)
+ProjectRegistry.createAgreement(AgreementParams,MilestoneInput[]) (contracts/registry/ProjectRegistry.sol#94-149) uses timestamp for comparisons
+	Dangerous comparisons:
+	- params.activationDeadline <= block.timestamp (contracts/registry/ProjectRegistry.sol#102)
+ProjectRegistry.acceptAgreement(uint256,bytes32) (contracts/registry/ProjectRegistry.sol#154-170) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > a.activationDeadline (contracts/registry/ProjectRegistry.sol#161)
+ProjectRegistry.expireAgreement(uint256) (contracts/registry/ProjectRegistry.sol#192-201) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= a.activationDeadline (contracts/registry/ProjectRegistry.sol#195)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+
+Detector: naming-convention
+Function IEscrowGovernance.PAUSER_ROLE() (contracts/interfaces/IEscrowGovernance.sol#15) is not in mixedCase
+Function IEscrowGovernance.ARBITRATOR_MANAGER_ROLE() (contracts/interfaces/IEscrowGovernance.sol#16) is not in mixedCase
+Function IEscrowGovernance.ARBITRATOR_ROLE() (contracts/interfaces/IEscrowGovernance.sol#17) is not in mixedCase
+Function IEscrowGovernance.MAX_PAUSE_DURATION() (contracts/interfaces/IEscrowGovernance.sol#18) is not in mixedCase
+Function IEscrowGovernance.PAUSE_COOLDOWN() (contracts/interfaces/IEscrowGovernance.sol#19) is not in mixedCase
+Function IEscrowGovernance.POST_PAUSE_GRACE() (contracts/interfaces/IEscrowGovernance.sol#20) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+
+Detector: unused-state
+GovernedModule.GOVERNANCE_ADMIN_ROLE (contracts/base/GovernedModule.sol#15) is never used in DisputeResolver (contracts/disputes/DisputeResolver.sol#16-202)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unused-state-variable
+. analyzed (36 contracts with 102 detectors), 33 result(s) found

@@ -1,0 +1,223 @@
+# MilestoneX indexer schema (AC-IDX-01). Amounts are BigInt, hashes are 0x hex Strings,
+# addresses are lower-case. The indexer is a NON-authoritative query layer (ADR-023):
+# every write precondition must be re-read from the chain.
+
+enum AgreementStatus { Proposed Accepted Funded Active Completed Cancelled }
+enum MilestoneStatus { Pending Submitted Rejected Approved Disputed Resolved Refunded }
+enum DisputeStatus { Open Resolved }
+enum CancelReason { FunderCancelled RecipientDeclined ActivationExpired }
+enum CreditReason { Approval ReviewTimeout DeadlineRefund CancellationRefund ArbitrationRuling ArbitrationTimeout }
+enum ClaimKind { Payment Refund }
+
+type Agreement {
+  id: ID!                      # agreementId (decimal string)
+  funder: String! @index
+  recipient: String! @index
+  approver: String! @index
+  arbitrator: String! @index
+  status: AgreementStatus!
+  accepted: Boolean!
+  funded: Boolean!
+  totalAmount: BigInt!
+  milestoneCount: Int!
+  activationDeadline: BigInt!
+  reviewWindow: Int!
+  disputeWindow: Int!
+  arbitrationWindow: Int!
+  timeoutRecipientBps: Int!
+  metadataHash: String!
+  termsHash: String!
+  createdAt: BigInt!
+  createdBlock: BigInt!
+  createdTxHash: String!
+  acceptedAt: BigInt
+  fundedAt: BigInt
+  fundedAmount: BigInt!
+  activatedAt: BigInt
+  cancelledAt: BigInt
+  cancelledBy: String
+  cancelReason: CancelReason
+  completedAt: BigInt
+  # derived from events only
+  releasedToRecipient: BigInt!  # credits to the recipient (approvals, rulings, timeouts)
+  creditedToFunder: BigInt!     # credits to the funder (refunds, ruling shares, cancellation)
+  lockedAmount: BigInt!         # fundedAmount - releasedToRecipient - creditedToFunder
+  paymentsClaimed: BigInt!
+  refundsClaimed: BigInt!
+  milestones: [Milestone!]! @derivedFrom(field: "agreement")
+  disputes: [Dispute!]! @derivedFrom(field: "agreement")
+  credits: [Credit!]! @derivedFrom(field: "agreement")
+  claims: [Claim!]! @derivedFrom(field: "agreement")
+  events: [EventLog!]! @derivedFrom(field: "agreement")
+}
+
+type Milestone {
+  id: ID!                      # `${agreementId}-${milestoneId}`
+  agreement: Agreement!
+  milestoneId: Int!
+  amount: BigInt!
+  dueDate: BigInt!
+  specHash: String!
+  status: MilestoneStatus!
+  submissionCount: Int!
+  lastActionAt: BigInt
+  latestEvidenceHash: String
+  latestEvidenceURI: String
+  latestReasonHash: String
+  latestReasonURI: String
+  approvedAmount: BigInt
+  autoApproved: Boolean
+  approvedBy: String
+  refundedAmount: BigInt
+  settledToRecipient: BigInt
+  settledToFunder: BigInt
+  settledByTimeout: Boolean
+  evidence: [Evidence!]! @derivedFrom(field: "milestone")
+  rejections: [Rejection!]! @derivedFrom(field: "milestone")
+}
+
+# One row per MilestoneSubmitted (resubmissions keep all rows).
+type Evidence {
+  id: ID!                      # `${chainId}_${blockNumber}_${logIndex}`
+  agreement: Agreement!
+  milestone: Milestone!
+  submitter: String! @index
+  evidenceHash: String!        # exactly as emitted
+  evidenceURI: String!         # exactly as emitted (ipfs://CID)
+  submissionCount: Int!
+  timestamp: BigInt!
+  blockNumber: BigInt!
+  txHash: String!
+}
+
+type Rejection {
+  id: ID!
+  agreement: Agreement!
+  milestone: Milestone!
+  approver: String!
+  reasonHash: String!
+  reasonURI: String!
+  timestamp: BigInt!
+  blockNumber: BigInt!
+  txHash: String!
+}
+
+type Dispute {
+  id: ID!                      # disputeId
+  agreement: Agreement!
+  milestone: Milestone!
+  openedBy: String! @index
+  amount: BigInt!
+  deadline: BigInt!
+  reasonHash: String!
+  reasonURI: String!
+  status: DisputeStatus!
+  openedAt: BigInt!
+  evidenceCount: Int!
+  resolvedAt: BigInt
+  resolvedBy: String
+  recipientAmount: BigInt
+  funderAmount: BigInt
+  byTimeout: Boolean
+  rulingHash: String
+  rulingURI: String
+  evidence: [DisputeEvidence!]! @derivedFrom(field: "dispute")
+}
+
+type DisputeEvidence {
+  id: ID!                      # `${chainId}_${blockNumber}_${logIndex}`
+  dispute: Dispute!
+  agreement: Agreement!
+  milestone: Milestone!
+  party: String! @index
+  evidenceHash: String!
+  evidenceURI: String!
+  sequence: Int!               # 1-based order within the dispute
+  timestamp: BigInt!
+  blockNumber: BigInt!
+  txHash: String!
+}
+
+type Credit {
+  id: ID!
+  agreement: Agreement!
+  milestone: Milestone         # null when agreementLevel
+  agreementLevel: Boolean!
+  account: String! @index
+  amount: BigInt!
+  reason: CreditReason!
+  timestamp: BigInt!
+  blockNumber: BigInt!
+  txHash: String!
+}
+
+type Claim {
+  id: ID!
+  agreement: Agreement!
+  kind: ClaimKind!
+  claimant: String! @index
+  to: String!
+  amount: BigInt!
+  timestamp: BigInt!
+  blockNumber: BigInt!
+  txHash: String!
+}
+
+# Per-(agreement, account) indexed claimable balance (reconciles with on-chain claimable()).
+type Balance {
+  id: ID!                      # `${agreementId}-${account}`
+  agreement: Agreement!
+  account: String! @index
+  claimableIndexed: BigInt!
+}
+
+type ArbitratorRole {
+  id: ID!                      # account address
+  isActive: Boolean!
+  grantedAt: BigInt
+  grantedBy: String
+  revokedAt: BigInt
+  revokedBy: String
+}
+
+type PauserRole {
+  id: ID!
+  isActive: Boolean!
+  grantedAt: BigInt
+  revokedAt: BigInt
+}
+
+type ProtocolState {
+  id: ID!                      # "protocol"
+  escrow: String
+  disputeResolver: String
+  paused: Boolean!             # explicit Paused/Unpaused only; pause auto-expiry emits no event
+  pausedAt: BigInt
+  pausedBy: String
+  unpausedAt: BigInt
+  unpausedBy: String
+  surplusSweptTotal: BigInt!
+  lastSurplusSweptTo: String
+}
+
+type EventLog {
+  id: ID!                      # `${chainId}_${blockNumber}_${logIndex}`
+  type: String! @index
+  agreement: Agreement
+  actor: String @index
+  txHash: String!
+  blockNumber: BigInt! @index
+  logIndex: Int!
+  timestamp: BigInt!
+  chainId: Int!
+}
+
+# Out-of-order or impossible state seen in the event stream (logged, never silently accepted).
+type Inconsistency {
+  id: ID!
+  kind: String!
+  message: String!
+  agreementId: String
+  blockNumber: BigInt!
+  txHash: String!
+}

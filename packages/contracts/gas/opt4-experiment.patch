@@ -1,0 +1,58 @@
+diff --git a/packages/contracts/contracts/escrow/MilestoneEscrow.sol b/packages/contracts/contracts/escrow/MilestoneEscrow.sol
+index 2953412..6f0aad4 100644
+--- a/packages/contracts/contracts/escrow/MilestoneEscrow.sol
++++ b/packages/contracts/contracts/escrow/MilestoneEscrow.sol
+@@ -63,6 +63,16 @@ contract MilestoneEscrow is IMilestoneEscrow, GovernedModule, ReentrancyGuardTra
+     mapping(uint256 agreementId => mapping(address account => uint256 amount)) public claimable;
+ 
+     mapping(uint256 agreementId => AgreementAccount) internal _accounts;
++    // OPT-4 EXPERIMENT (not kept): immutable agreement terms cached at funding (3 slots).
++    struct CachedTerms {
++        address funder;
++        uint8 milestoneCount;
++        uint32 reviewWindow;
++        uint32 disputeWindow;
++        address recipient;
++        address approver;
++    }
++    mapping(uint256 agreementId => CachedTerms) internal _terms;
+     mapping(uint256 agreementId => mapping(uint256 milestoneId => MilestoneState)) internal _milestoneStates;
+ 
+     /// @param governance_ The shared EscrowGovernance instance.
+@@ -95,6 +105,8 @@ contract MilestoneEscrow is IMilestoneEscrow, GovernedModule, ReentrancyGuardTra
+         if (block.timestamp > a.activationDeadline) revert ActivationDeadlinePassed(a.activationDeadline);
+         if (msg.value != a.totalAmount) revert IncorrectFundingAmount(a.totalAmount, msg.value);
+ 
++        _terms[agreementId] =
++            CachedTerms(a.funder, a.milestoneCount, a.reviewWindow, a.disputeWindow, a.recipient, a.approver);
+         acct.funded = uint128(msg.value); // msg.value == totalAmount <= type(uint128).max (registry bound)
+         totalLiabilities += msg.value;
+         emit EscrowFunded(agreementId, msg.sender, msg.value);
+@@ -384,8 +396,15 @@ contract MilestoneEscrow is IMilestoneEscrow, GovernedModule, ReentrancyGuardTra
+     // ============================================================================================ internal
+ 
+     function _loadActive(uint256 agreementId, uint256 milestoneId) internal view returns (AgreementView memory a) {
+-        a = registry.getAgreement(agreementId);
+-        if (a.status != AgreementStatus.Active) revert AgreementNotActive(agreementId, a.status);
++        AgreementStatus st = registry.statusOf(agreementId);
++        if (st != AgreementStatus.Active) revert AgreementNotActive(agreementId, st);
++        CachedTerms storage t = _terms[agreementId];
++        a.funder = t.funder;
++        a.milestoneCount = t.milestoneCount;
++        a.reviewWindow = t.reviewWindow;
++        a.disputeWindow = t.disputeWindow;
++        a.recipient = t.recipient;
++        a.approver = t.approver;
+         if (milestoneId >= a.milestoneCount) revert InvalidMilestoneId(agreementId, milestoneId);
+     }
+ 
+@@ -453,8 +472,7 @@ contract MilestoneEscrow is IMilestoneEscrow, GovernedModule, ReentrancyGuardTra
+         // Effects before the interaction (CEI).
+         claimable[agreementId][msg.sender] = 0;
+         totalLiabilities -= amount;
+-        AgreementView memory a = registry.getAgreement(agreementId);
+-        if (msg.sender == a.recipient) {
++        if (msg.sender == _terms[agreementId].recipient) {
+             emit PaymentClaimed(agreementId, msg.sender, to, amount);
+         } else {
+             emit RefundClaimed(agreementId, msg.sender, to, amount);

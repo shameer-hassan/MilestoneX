@@ -1,0 +1,29 @@
+{
+  "name": "indexer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MilestoneX Envio HyperIndex indexer (Sepolia, hosted)",
+  "type": "module",
+  "scripts": {
+    "codegen": "envio codegen",
+    "gen:config": "node scripts/gen-config.mjs",
+    "check:config": "node scripts/gen-config.mjs --check",
+    "typecheck": "tsc --noEmit -p tsconfig.lib.json",
+    "test": "vitest run test/unit",
+    "test:envio": "envio codegen && vitest run test/envio",
+    "dev": "envio dev",
+    "start": "envio start"
+  },
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "dependencies": {
+    "envio": "3.17.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "^5",
+    "vitest": "^5.1.2",
+    "viem": "2.58.6"
+  }
+}

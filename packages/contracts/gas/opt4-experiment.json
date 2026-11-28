@@ -1,0 +1,193 @@
+{
+  "label": "OPT-1+OPT-2+OPT-4 experiment (not kept)",
+  "generatedBy": "packages/contracts/test/gas/benchmark.test.ts",
+  "compiler": {
+    "version": "0.8.38",
+    "evmVersion": "prague",
+    "viaIR": false,
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    }
+  },
+  "network": {
+    "name": "default",
+    "chainId": 31337,
+    "type": "edr-simulated",
+    "chainType": "l1",
+    "hardfork": "osaka",
+    "mining": {
+      "auto": true,
+      "interval": 0,
+      "mempool": {
+        "order": "priority"
+      }
+    },
+    "gasPrice": "auto"
+  },
+  "scenario": {
+    "activationDeadline": "2000000000",
+    "uri": "ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
+    "amounts": "(i+1) ETH for milestone i",
+    "note": "fresh deployment, one funded warm-up agreement first; gasUsed from receipts"
+  },
+  "operations": [
+    {
+      "id": "G-01a",
+      "operation": "createAgreement",
+      "inputs": "1 milestone",
+      "gasUsed": 256491
+    },
+    {
+      "id": "G-01",
+      "operation": "createAgreement",
+      "inputs": "3 milestones",
+      "gasUsed": 355035
+    },
+    {
+      "id": "G-01b",
+      "operation": "createAgreement",
+      "inputs": "5 milestones",
+      "gasUsed": 453595
+    },
+    {
+      "id": "G-01c",
+      "operation": "createAgreement",
+      "inputs": "10 milestones",
+      "gasUsed": 699999
+    },
+    {
+      "id": "X-01",
+      "operation": "acceptAgreement",
+      "inputs": "3 milestones, Proposed -> Accepted",
+      "gasUsed": 40820
+    },
+    {
+      "id": "G-02",
+      "operation": "fund",
+      "inputs": "3 milestones (6 ETH), Accepted -> Active",
+      "gasUsed": 159228
+    },
+    {
+      "id": "G-02a",
+      "operation": "fund",
+      "inputs": "1 milestone (1 ETH), Proposed -> Funded",
+      "gasUsed": 154576
+    },
+    {
+      "id": "X-02",
+      "operation": "acceptAgreement",
+      "inputs": "1 milestone, Funded -> Active",
+      "gasUsed": 47415
+    },
+    {
+      "id": "G-03",
+      "operation": "submitMilestone",
+      "inputs": "m0, first submission, 66-char URI",
+      "gasUsed": 97165
+    },
+    {
+      "id": "G-04",
+      "operation": "approveMilestone",
+      "inputs": "m0 (not last)",
+      "gasUsed": 107026
+    },
+    {
+      "id": "G-05",
+      "operation": "claim",
+      "inputs": "recipient, 1 ETH (first claim)",
+      "gasUsed": 39094
+    },
+    {
+      "id": "G-06a",
+      "operation": "openDispute",
+      "inputs": "funder, m1 Submitted, 66-char URI",
+      "gasUsed": 195610
+    },
+    {
+      "id": "X-03",
+      "operation": "submitDisputeEvidence",
+      "inputs": "recipient, 66-char URI",
+      "gasUsed": 67344
+    },
+    {
+      "id": "G-06b",
+      "operation": "resolveDispute",
+      "inputs": "split 0.5 ETH / 1.5 ETH",
+      "gasUsed": 183864
+    },
+    {
+      "id": "X-04",
+      "operation": "claim",
+      "inputs": "funder refund 1.5 ETH (first funder claim)",
+      "gasUsed": 39084
+    },
+    {
+      "id": "X-05",
+      "operation": "rejectMilestone",
+      "inputs": "m2, 66-char URI",
+      "gasUsed": 54052
+    },
+    {
+      "id": "X-06",
+      "operation": "submitMilestone",
+      "inputs": "m2 resubmission after rejection",
+      "gasUsed": 60323
+    },
+    {
+      "id": "X-07",
+      "operation": "approveAfterReviewTimeout",
+      "inputs": "m2, last milestone -> agreement Completed",
+      "gasUsed": 81598
+    },
+    {
+      "id": "X-08",
+      "operation": "reclaimExpiredMilestone",
+      "inputs": "1-milestone agreement, Pending past due date -> Completed",
+      "gasUsed": 127441
+    },
+    {
+      "id": "X-09",
+      "operation": "resolveByTimeout",
+      "inputs": "5000 bps split of 1 ETH",
+      "gasUsed": 195522
+    }
+  ],
+  "deployment": {
+    "EscrowGovernance": {
+      "gasUsed": 1178945,
+      "runtimeBytes": 4578,
+      "initBytes": 5368
+    },
+    "ProjectRegistry": {
+      "gasUsed": 1730417,
+      "runtimeBytes": 7750,
+      "initBytes": 7958
+    },
+    "MilestoneEscrow": {
+      "gasUsed": 2474442,
+      "runtimeBytes": 11197,
+      "initBytes": 11570
+    },
+    "DisputeResolver": {
+      "gasUsed": 1245204,
+      "runtimeBytes": 5434,
+      "initBytes": 6240
+    },
+    "wiring:setEscrow": {
+      "gasUsed": 55003,
+      "runtimeBytes": 0,
+      "initBytes": 0
+    },
+    "wiring:setDisputeResolver": {
+      "gasUsed": 55683,
+      "runtimeBytes": 0,
+      "initBytes": 0
+    }
+  },
+  "lifecycle": {
+    "happyPath5": 1584548,
+    "happyPath1": 707372,
+    "happyPath3": 1145958
+  }
+}

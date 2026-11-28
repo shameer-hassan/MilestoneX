@@ -1,0 +1,375 @@
+D2 REFERENCE GAS REPORT (2026-11-27) - NOT the D3 baseline.
+Command: pnpm --filter @milestonex/contracts gas (hardhat test --gas-stats); includes test-only transactions (reverts, fuzz and invariant runs).
+D3 produces the official baseline and optimisation deltas; do not compare against this file.
+------------------------------------------------------------------------------------------
+$ hardhat test --gas-stats
+
+Warning: Transient storage as defined by EIP-1153 can break the composability of smart contracts: Since transient storage is cleared only at the end of the transaction and not at the end of the outermost call frame to the contract within a transaction, your contract may unintentionally misbehave when invoked multiple times in a complex transaction. To avoid this, be sure to clear all transient storage at the end of any call to your contract. The use of transient storage for reentrancy guards that are cleared at the end of the call is safe.
+   --> ..\..\node_modules\.pnpm\@openzeppelin+contracts@5.6.1\node_modules\@openzeppelin\contracts\utils\TransientSlot.sol:108:13:
+    |
+108 |             tstore(slot, value)
+    |             ^^^^^^
+
+Warning: "selfdestruct" has been deprecated. Note that, starting from the Cancun hard fork, the underlying opcode no longer deletes the code and data associated with an account and only transfers its Ether to the beneficiary, unless executed in the same transaction in which the contract was created (see EIP-6780). Any use in newly deployed contracts is strongly discouraged even if the new behavior is taken into account. Future changes to the EVM might further reduce the functionality of the opcode.
+ --> .\contracts\test-helpers\ForceEtherSender.sol:9:9:
+  |
+9 |         selfdestruct(target);
+  |         ^^^^^^^^^^^^
+
+Compiled 15 Solidity files with solc 0.8.38 (evm target: prague)
+
+Running Solidity tests
+
+  test/CompilerSmoke.t.sol:CompilerSmokeTest
+    ✔ test_TerminalStates()
+    ✔ test_RevertWhen_BpsTooHigh()
+    ✔ testFuzz_TimeoutSplitConserves(uint128,uint16) (runs: 256)
+    ✔ invariant_CounterIsMonotonic() (runs: 256)
+
+  test/invariants/EscrowConservation.t.sol:EscrowConservationInvariantTest
+    ✔ test_HandlerDrivesState()
+    ✔ invariant_Conservation() (runs: 256)
+    ✔ invariant_BalanceEqualsLiabilities() (runs: 256)
+
+Running node:test tests
+
+  Access control — negative authorization matrix (AC-SEC-01)
+    ✔ role-restricted user functions revert for every unauthorized role (248ms)
+
+  Access control — contract-to-contract hooks reject direct EOA calls (T-05)
+    ✔ registry hooks accept only the wired escrow
+    ✔ escrow dispute hooks accept only the wired resolver
+
+  Defence in depth — checks behind trusted module calls
+    ✔ escrow rejects an over/under-allocating settlement even from the real resolver address (INV-10)
+    ✔ registry rejects lifecycle hooks in the wrong status even from the real escrow address
+    ✔ registry views reject out-of-range milestone ids
+    ✔ constructors and one-time setters reject zero and mismatched modules; hooks need wiring
+
+  Deployment smoke (AC-DEP-01, local)
+    ✔ deploys the 4 production contracts in order, wires them once and exports a secret-free JSON
+
+  DisputeResolver — opening disputes (AC-DSP-01)
+    ✔ funder disputes a Submitted milestone inside the review window
+    ✔ recipient disputes a Rejected milestone inside the dispute window
+    ✔ enforces window boundaries for both dispute paths
+    ✔ rejects the wrong party per state, outsiders, empty reasons and disputes on Pending milestones
+    ✔ a Disputed milestone cannot bypass dispute resolution (INV-09)
+
+  DisputeResolver — evidence (AC-DSP-02)
+    ✔ parties add evidence; outsiders, empty hashes and closed disputes revert
+
+  DisputeResolver — arbitrator ruling (AC-DSP-03)
+    ✔ arbitrator pays the recipient in full
+    ✔ arbitrator refunds the funder in full
+    ✔ arbitrator splits 30/70
+    ✔ emits FundsCredited(ArbitrationRuling) for both sides of a split
+    ✔ rejects over-allocation, unauthorized arbitrators, empty rulings, late rulings and double resolution
+    ✔ a ruling at deadline − 1 succeeds (boundary)
+
+  DisputeResolver — timeout split and revoked arbitrator (AC-DSP-04)
+    ✔ anyone applies the agreed split after the deadline; floor to the recipient, remainder to the funder
+    ✔ bps 0 and 10 000 give everything to the funder / recipient
+    ✔ a revoked arbitrator can no longer rule; the dispute falls back to the timeout split
+
+  End-to-end — 3-milestone agreement with approve, auto-approve and dispute split
+    ✔ keeps the contract balance equal to the sum of liabilities at every step and completes
+
+  MilestoneEscrow — claims (AC-ESC-03)
+    ✔ recipient claims the approved payment; a second claim reverts NothingToClaim
+    ✔ emits PaymentClaimed for the recipient and supports claimTo another address
+    ✔ parties with nothing credited (approver, outsider) cannot withdraw anything
+    ✔ a recipient contract that rejects ETH cannot block the funder; it redirects with claimTo (INV-16)
+    ✔ a re-entrant claim reverts as a whole and pays nothing (INV-12)
+    ✔ balances are isolated per agreement
+
+  MilestoneEscrow — funding (AC-ESC-01)
+    ✔ funds before acceptance (Proposed → Funded) with the exact total
+    ✔ funds after acceptance (Accepted → Active) and emits EscrowFunded + AgreementActivated
+    ✔ rejects under-funding, over-funding and zero value
+    ✔ rejects double funding, wrong caller, funding after the deadline, and funding a cancelled agreement
+    ✔ rejects plain ETH transfers to the escrow and to the other modules (INV-15)
+
+  MilestoneEscrow — cancellation refund (AC-ESC-02)
+    ✔ credits the full deposit of a cancelled funded agreement to the funder exactly once
+    ✔ refunds a funded agreement expired after the activation deadline (never accepted)
+    ✔ reverts NothingToRefund for an unfunded cancelled agreement
+
+  MilestoneEscrow — submission (AC-MS-01)
+    ✔ recipient submits evidence: Pending → Submitted, commitment stored, URI emitted
+    ✔ rejects wrong callers, empty evidence, wrong state, bad index and non-Active agreements
+    ✔ allows submission exactly at the due date and rejects it one second later
+
+  MilestoneEscrow — approval (AC-MS-02)
+    ✔ approver approves: amount credited to the recipient with reason Approval
+    ✔ emits FundsCredited(Approval) for the recipient
+    ✔ rejects unauthorized approval (recipient, funder-not-approver, arbitrator, admin, outsider)
+    ✔ prevents duplicate payment: approve twice and approve-then-timeout revert (INV-05)
+
+  MilestoneEscrow — rejection and resubmission (AC-MS-03)
+    ✔ approver rejects inside the window; recipient resubmits; approver approves
+    ✔ reject requires the approver, a reason hash, and now < submittedAt + reviewWindow
+    ✔ reject at t + RW − 1 succeeds (boundary)
+
+  MilestoneEscrow — review-timeout auto-approval (AC-MS-04)
+    ✔ reverts at t + RW − 1 and succeeds at exactly t + RW for anyone
+    ✔ the approver may still approve manually after the window
+
+  MilestoneEscrow — due-date reclaim (AC-MS-05)
+    ✔ funder reclaims a Pending milestone only strictly after its due date
+    ✔ a Rejected milestone is reclaimable only after both the due date and the dispute window
+    ✔ only the funder may reclaim; Submitted milestones cannot be reclaimed
+    ✔ the last terminal milestone completes the agreement (A8)
+
+  EscrowGovernance — roles and wiring (AC-GOV-01, AC-GOV-02)
+    ✔ bootstraps roles: single default admin, pauser, arbitrator manager administers ARBITRATOR_ROLE
+    ✔ only the arbitrator manager grants and revokes ARBITRATOR_ROLE
+    ✔ module links are write-once, admin-only and consistency-checked
+
+  EscrowGovernance — pause semantics (AC-GOV-03, AC-GOV-04)
+    ✔ pause blocks protocol actions but never claims (INV-14)
+    ✔ only the pauser pauses/unpauses; double pause and unpause-when-unpaused revert
+    ✔ a pause expires automatically after 7 days (boundary 7d − 1 / 7d)
+    ✔ re-pausing requires a 1-day cooldown after the previous pause ended
+    ✔ timeout actions wait for the post-pause grace period
+
+  MilestoneEscrow — surplus and unexpected ETH (AC-GOV-05, INV-15)
+    ✔ force-sent ETH becomes surplus; only the admin sweeps exactly balance − liabilities
+    ✔ an unfunded agreement is unaffected by governance (sanity)
+
+  ProjectRegistry — agreement creation (AC-AGR-01)
+    ✔ creates an agreement, stores immutable terms and emits AgreementCreated + MilestoneDefined
+    ✔ emits MilestoneDefined with per-milestone amount and due date (indexer contract)
+    ✔ accepts exactly 20 milestones and allows approver == funder
+    ✔ returns distinct, domain-separated terms hashes for identical terms
+    ✔ exposes protocol limits
+
+  ProjectRegistry — invalid terms (AC-AGR-02)
+    ✔ rejects zero milestones and more than 20
+    ✔ rejects a zero amount and an amount above uint128
+    ✔ rejects due dates at or before the activation deadline
+    ✔ rejects an activation deadline in the past or now
+    ✔ enforces window bounds [10 min, 90 days] inclusive
+    ✔ rejects bps above 10 000 and accepts exactly 10 000
+    ✔ rejects zero, duplicate or conflicting participants (BR-03)
+    ✔ rejects an arbitrator without ARBITRATOR_ROLE
+    ✔ has no separate declared total, so the total always equals the milestone sum; funding a different sum reverts
+
+  ProjectRegistry — acceptance (AC-AGR-03)
+    ✔ recipient accepts with the correct terms hash: Proposed → Accepted
+    ✔ accepting a funded agreement activates it (Funded → Active)
+    ✔ rejects wrong caller, wrong hash, double accept, late accept and unknown id
+    ✔ accepting exactly at the activation deadline is allowed
+
+  ProjectRegistry — cancellation and expiry (AC-AGR-04, AC-AGR-05)
+    ✔ funder cancels and recipient declines in Proposed, Accepted and Funded
+    ✔ outsiders cannot cancel; Active and Cancelled agreements cannot be cancelled
+    ✔ anyone expires a non-activated agreement strictly after the activation deadline
+    ✔ an Active agreement cannot be expired
+
+  Invalid milestone transitions — table-driven matrix (INV-11)
+    ✔ from Pending: approveMilestone, rejectMilestone, approveAfterReviewTimeout, openDispute(funder), openDispute(recipient) revert
+    ✔ from Submitted: submitMilestone, reclaimExpiredMilestone revert
+    ✔ from Rejected: approveMilestone, rejectMilestone, approveAfterReviewTimeout revert
+    ✔ from Approved: submitMilestone, approveMilestone, rejectMilestone, approveAfterReviewTimeout, reclaimExpiredMilestone, openDispute(funder), openDispute(recipient) revert
+    ✔ from Disputed: submitMilestone, approveMilestone, rejectMilestone, approveAfterReviewTimeout, reclaimExpiredMilestone, openDispute(funder), openDispute(recipient) revert
+    ✔ from Resolved: submitMilestone, approveMilestone, rejectMilestone, approveAfterReviewTimeout, reclaimExpiredMilestone, openDispute(funder), openDispute(recipient) revert
+    ✔ from Refunded: submitMilestone, approveMilestone, rejectMilestone, approveAfterReviewTimeout, reclaimExpiredMilestone, openDispute(funder), openDispute(recipient) revert
+
+  Invalid agreement transitions — table-driven matrix (INV-11, SRS §5)
+    ✔ each agreement status rejects the actions not allowed from it
+
+  D1 toolchain smoke
+    ✔ IProjectRegistry artifact exposes the indexer events
+    ✔ IMilestoneEscrow artifact exposes the indexer events
+    ✔ IDisputeResolver artifact exposes the indexer events
+    ✔ IEscrowGovernance artifact compiles and extends IAccessControl
+    ✔ deploys CompilerSmoke via viem and exercises the transient reentrancy guard
+    ✔ timeout split floors for the recipient and conserves the amount
+
+
+  ✔ C:\Users\Marhaba\Desktop\blockchain project\packages\contracts\test\helpers\fixture.ts
+
+
+108 passing (7 solidity, 101 nodejs)
+
+╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
+║                                                                          Gas Usage Statistics                                                                           ║
+╚═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
+╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
+║ contracts/disputes/DisputeResolver.sol:DisputeResolver                                                                                                                  ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬─────────┬─────────┬─────────┬─────────┬──────────────╢
+║ Function name                                                                                                    │ Min     │ Average │ Median  │ Max     │ #calls       ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║ disputeCount                                                                                                     │ 2304    │ 3905    │ 2304    │ 23368   │ 250          ║
+║ disputeIdOf                                                                                                      │ 23895   │ 23895   │ 23895   │ 23895   │ 1            ║
+║ escrow                                                                                                           │ 281     │ 10813   │ 10813   │ 21345   │ 2            ║
+║ getDispute                                                                                                       │ 41833   │ 41833   │ 41833   │ 41833   │ 12           ║
+║ governance                                                                                                       │ 282     │ 282     │ 282     │ 282     │ 1            ║
+║ openDispute                                                                                                      │ 263086  │ 266085  │ 263086  │ 283120  │ 20           ║
+║ registry                                                                                                         │ 215     │ 215     │ 215     │ 215     │ 1            ║
+║ resolveByTimeout                                                                                                 │ 188860  │ 233160  │ 256055  │ 256055  │ 5            ║
+║ resolveDispute                                                                                                   │ 192969  │ 216428  │ 208936  │ 260236  │ 9            ║
+║ submitDisputeEvidence                                                                                            │ 85990   │ 94569   │ 94569   │ 103148  │ 2            ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║ Deployment                                                                                                       │ Min     │ Average │ Median  │ Max     │ #deployments ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║                                                                                                                  │ 1166905 │ 1166905 │ 1166905 │ 1166905 │ 3            ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┴─────────┴─────────┴──────────────╢
+║ Bytecode size                                                                                                    │ 5072    │                                            ║
+╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════════╧═════════╧════════════════════════════════════════════╝
+╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
+║ contracts/escrow/MilestoneEscrow.sol:MilestoneEscrow                                                                                                                    ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬─────────┬─────────┬─────────┬─────────┬──────────────╢
+║ Function name                                                                                                    │ Min     │ Average │ Median  │ Max     │ #calls       ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║ approveAfterReviewTimeout                                                                                        │ 105567  │ 148498  │ 156855  │ 159655  │ 7            ║
+║ approveMilestone                                                                                                 │ 153684  │ 154510  │ 153684  │ 161259  │ 16           ║
+║ claim                                                                                                            │ 74381   │ 84572   │ 86781   │ 86791   │ 34           ║
+║ claimable                                                                                                        │ 2646    │ 19574   │ 24206   │ 24218   │ 93           ║
+║ claimTo                                                                                                          │ 82291   │ 82291   │ 82291   │ 82291   │ 1            ║
+║ disputeResolver                                                                                                  │ 23509   │ 23509   │ 23509   │ 23509   │ 4            ║
+║ fund                                                                                                             │ 108460  │ 136832  │ 144365  │ 144365  │ 82           ║
+║ getAccount                                                                                                       │ 11025   │ 26498   │ 32229   │ 32229   │ 37           ║
+║ getMilestone                                                                                                     │ 21830   │ 31936   │ 21830   │ 43174   │ 38           ║
+║ governance                                                                                                       │ 260     │ 260     │ 260     │ 260     │ 2            ║
+║ lockedOf                                                                                                         │ 6883    │ 22197   │ 28087   │ 28087   │ 36           ║
+║ reclaimExpiredMilestone                                                                                          │ 120115  │ 159137  │ 164690  │ 174215  │ 32           ║
+║ refundCancelledAgreement                                                                                         │ 141549  │ 141549  │ 141549  │ 141549  │ 2            ║
+║ registry                                                                                                         │ 304     │ 304     │ 304     │ 304     │ 2            ║
+║ rejectMilestone                                                                                                  │ 85519   │ 85524   │ 85519   │ 85531   │ 8            ║
+║ setDisputeResolver                                                                                               │ 55683   │ 55683   │ 55683   │ 55683   │ 3            ║
+║ submitMilestone                                                                                                  │ 101712  │ 169043  │ 169966  │ 172562  │ 57           ║
+║ surplus                                                                                                          │ 23623   │ 23623   │ 23623   │ 23623   │ 1            ║
+║ sweepSurplus                                                                                                     │ 43327   │ 43327   │ 43327   │ 43327   │ 1            ║
+║ totalLiabilities                                                                                                 │ 2415    │ 19494   │ 23479   │ 23479   │ 37           ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║ Deployment                                                                                                       │ Min     │ Average │ Median  │ Max     │ #deployments ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║                                                                                                                  │ 2326962 │ 2326962 │ 2326962 │ 2326962 │ 5            ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┴─────────┴─────────┴──────────────╢
+║ Bytecode size                                                                                                    │ 10410   │                                            ║
+╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════════╧═════════╧════════════════════════════════════════════╝
+╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
+║ contracts/governance/EscrowGovernance.sol:EscrowGovernance                                                                                                              ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬─────────┬─────────┬─────────┬─────────┬──────────────╢
+║ Function name                                                                                                    │ Min     │ Average │ Median  │ Max     │ #calls       ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║ ARBITRATOR_MANAGER_ROLE                                                                                          │ 21326   │ 21326   │ 21326   │ 21326   │ 3            ║
+║ ARBITRATOR_ROLE                                                                                                  │ 306     │ 17157   │ 21370   │ 21370   │ 5            ║
+║ defaultAdmin                                                                                                     │ 23429   │ 23429   │ 23429   │ 23429   │ 1            ║
+║ effectiveUnpauseTime                                                                                             │ 23792   │ 23792   │ 23792   │ 23792   │ 1            ║
+║ getRoleAdmin                                                                                                     │ 24066   │ 24066   │ 24066   │ 24066   │ 1            ║
+║ grantRole                                                                                                        │ 51381   │ 51543   │ 51597   │ 51597   │ 4            ║
+║ hasRole                                                                                                          │ 2737    │ 13709   │ 13709   │ 24681   │ 4            ║
+║ isApprovedArbitrator                                                                                             │ 2752    │ 4793    │ 2752    │ 24184   │ 21           ║
+║ lastUnpauseTime                                                                                                  │ 23506   │ 23506   │ 23506   │ 23506   │ 2            ║
+║ pause                                                                                                            │ 30939   │ 44787   │ 47556   │ 47556   │ 6            ║
+║ paused                                                                                                           │ 394     │ 2515    │ 2394    │ 23674   │ 812          ║
+║ pausedAt                                                                                                         │ 23523   │ 23523   │ 23523   │ 23523   │ 1            ║
+║ PAUSER_ROLE                                                                                                      │ 21368   │ 21368   │ 21368   │ 21368   │ 1            ║
+║ revokeRole                                                                                                       │ 29658   │ 29658   │ 29658   │ 29658   │ 2            ║
+║ timeoutsEnabledAt                                                                                                │ 474     │ 1948    │ 474     │ 24150   │ 32           ║
+║ unpause                                                                                                          │ 30507   │ 30507   │ 30507   │ 30507   │ 3            ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║ Deployment                                                                                                       │ Min     │ Average │ Median  │ Max     │ #deployments ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║                                                                                                                  │ 1178945 │ 1178945 │ 1178945 │ 1178945 │ 3            ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┴─────────┴─────────┴──────────────╢
+║ Bytecode size                                                                                                    │ 4578    │                                            ║
+╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════════╧═════════╧════════════════════════════════════════════╝
+╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
+║ contracts/registry/ProjectRegistry.sol:ProjectRegistry                                                                                                                  ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬─────────┬─────────┬─────────┬─────────┬──────────────╢
+║ Function name                                                                                                    │ Min     │ Average │ Median  │ Max     │ #calls       ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║ acceptAgreement                                                                                                  │ 42788   │ 46393   │ 42800   │ 66460   │ 79           ║
+║ agreementCount                                                                                                   │ 23402   │ 23402   │ 23402   │ 23402   │ 93           ║
+║ cancelAgreement                                                                                                  │ 38397   │ 38959   │ 38397   │ 40624   │ 8            ║
+║ createAgreement()                                                                                                │ 432136  │ 599308  │ 591720  │ 1802727 │ 95           ║
+║ createAgreement((address,address,address,uint64,uint32,uint32,uint32,uint16,bytes32),(uint256,uint64,bytes32)[]) │ 501552  │ 503773  │ 501660  │ 518820  │ 16           ║
+║ escrow                                                                                                           │ 23466   │ 23466   │ 23466   │ 23466   │ 4            ║
+║ expireAgreement                                                                                                  │ 39366   │ 39406   │ 39406   │ 39446   │ 2            ║
+║ getAgreement                                                                                                     │ 3852    │ 34603   │ 35852   │ 57056   │ 1043         ║
+║ getMilestoneSpecHash                                                                                             │ 28421   │ 28421   │ 28421   │ 28421   │ 1            ║
+║ getMilestoneTerms                                                                                                │ 5173    │ 6343    │ 5173    │ 30517   │ 90           ║
+║ governance                                                                                                       │ 282     │ 282     │ 282     │ 282     │ 1            ║
+║ protocolLimits                                                                                                   │ 21319   │ 21319   │ 21319   │ 21319   │ 1            ║
+║ setEscrow                                                                                                        │ 55003   │ 55003   │ 55003   │ 55003   │ 3            ║
+║ statusOf                                                                                                         │ 4839    │ 23253   │ 26043   │ 26043   │ 76           ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║ Deployment                                                                                                       │ Min     │ Average │ Median  │ Max     │ #deployments ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║                                                                                                                  │ 1652300 │ 1652300 │ 1652300 │ 1652300 │ 5            ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┴─────────┴─────────┴──────────────╢
+║ Bytecode size                                                                                                    │ 7389    │                                            ║
+╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════════╧═════════╧════════════════════════════════════════════╝
+╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
+║ contracts/test-helpers/CompilerSmoke.sol:CompilerSmoke                                                                                                                  ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬─────────┬─────────┬─────────┬─────────┬──────────────╢
+║ Function name                                                                                                    │ Min     │ Average │ Median  │ Max     │ #calls       ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║ counter                                                                                                          │ 2260    │ 12792   │ 12792   │ 23324   │ 2            ║
+║ guardedIncrement                                                                                                 │ 7236    │ 7346    │ 7236    │ 45400   │ 501          ║
+║ isTerminal                                                                                                       │ 391     │ 443     │ 465     │ 465     │ 5            ║
+║ timeoutSplit                                                                                                     │ 680     │ 11364   │ 11364   │ 22048   │ 2            ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║ Deployment                                                                                                       │ Min     │ Average │ Median  │ Max     │ #deployments ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║                                                                                                                  │ 249512  │ 249512  │ 249512  │ 249512  │ 3            ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┴─────────┴─────────┴──────────────╢
+║ Bytecode size                                                                                                    │ 908     │                                            ║
+╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════════╧═════════╧════════════════════════════════════════════╝
+╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
+║ contracts/test-helpers/ContractParty.sol:ContractParty                                                                                                                  ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬─────────┬─────────┬─────────┬─────────┬──────────────╢
+║ Function name                                                                                                    │ Min     │ Average │ Median  │ Max     │ #calls       ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║ execute                                                                                                          │ 47331   │ 113042  │ 86900   │ 174533  │ 7            ║
+║ setMode                                                                                                          │ 34511   │ 64573   │ 47172   │ 112037  │ 3            ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║ Deployment                                                                                                       │ Min     │ Average │ Median  │ Max     │ #deployments ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║                                                                                                                  │ 496171  │ 496171  │ 496171  │ 496171  │ 2            ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┴─────────┴─────────┴──────────────╢
+║ Bytecode size                                                                                                    │ 2048    │                                            ║
+╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════════╧═════════╧════════════════════════════════════════════╝
+╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
+║ contracts/test-helpers/ForceEtherSender.sol:ForceEtherSender                                                                                                            ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬─────────┬─────────┬─────────┬─────────┬──────────────╢
+║ Deployment                                                                                                       │ Min     │ Average │ Median  │ Max     │ #deployments ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║                                                                                                                  │ 62564   │ 62564   │ 62564   │ 62564   │ 1            ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┴─────────┴─────────┴──────────────╢
+║ Bytecode size                                                                                                    │ 0       │                                            ║
+╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════════╧═════════╧════════════════════════════════════════════╝
+╔═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
+║ test/invariants/EscrowConservation.t.sol:EscrowHandler                                                                                                                  ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┬─────────┬─────────┬─────────┬─────────┬──────────────╢
+║ Function name                                                                                                    │ Min     │ Average │ Median  │ Max     │ #calls       ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║ agreementCount                                                                                                   │ 2336    │ 2336    │ 2336    │ 2336    │ 3            ║
+║ agreementIds                                                                                                     │ 4684    │ 4684    │ 4684    │ 4684    │ 10           ║
+║ approve                                                                                                          │ 2643    │ 88961   │ 86116   │ 169581  │ 86           ║
+║ ARBITRATOR                                                                                                       │ 316     │ 316     │ 316     │ 316     │ 1            ║
+║ attackerTries                                                                                                    │ 2621    │ 136143  │ 140854  │ 140878  │ 88           ║
+║ claim                                                                                                            │ 2576    │ 56381   │ 41664   │ 169323  │ 137          ║
+║ claimedPerAgreement                                                                                              │ 2501    │ 2501    │ 2501    │ 2501    │ 10           ║
+║ createAndFund                                                                                                    │ 2658    │ 100346  │ 2658    │ 779940  │ 133          ║
+║ dispute                                                                                                          │ 2705    │ 100249  │ 100557  │ 294929  │ 121          ║
+║ FUNDER                                                                                                           │ 271     │ 271     │ 271     │ 271     │ 10           ║
+║ RECIPIENT                                                                                                        │ 273     │ 273     │ 273     │ 273     │ 10           ║
+║ rejectIt                                                                                                         │ 86790   │ 87716   │ 86802   │ 91436   │ 104          ║
+║ rule                                                                                                             │ 7601    │ 10107   │ 7601    │ 270777  │ 105          ║
+║ submit                                                                                                           │ 87498   │ 96208   │ 87522   │ 185816  │ 108          ║
+║ totalClaimed                                                                                                     │ 2383    │ 2383    │ 2383    │ 2383    │ 3            ║
+║ warpAndTimeouts                                                                                                  │ 5844    │ 189845  │ 170561  │ 272159  │ 126          ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║ Deployment                                                                                                       │ Min     │ Average │ Median  │ Max     │ #deployments ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┼─────────┼─────────┼──────────────╢
+║                                                                                                                  │ 2295475 │ 2295475 │ 2295475 │ 2295475 │ 1            ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┼─────────┼─────────┴─────────┴─────────┴──────────────╢
+║ Bytecode size                                                                                                    │ 9912    │                                            ║
+╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════════╧═════════╧════════════════════════════════════════════╝
+
+

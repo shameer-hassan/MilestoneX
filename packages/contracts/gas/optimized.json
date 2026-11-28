@@ -1,0 +1,420 @@
+{
+  "label": "D3 optimized (OPT-1 + OPT-2), working tree on top of eae0bf4",
+  "generatedBy": "packages/contracts/test/gas/benchmark.test.ts",
+  "compiler": {
+    "version": "0.8.38",
+    "evmVersion": "prague",
+    "viaIR": false,
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    }
+  },
+  "network": {
+    "name": "default",
+    "chainId": 31337,
+    "type": "edr-simulated",
+    "chainType": "l1",
+    "hardfork": "osaka",
+    "mining": {
+      "auto": true,
+      "interval": 0,
+      "mempool": {
+        "order": "priority"
+      }
+    },
+    "gasPrice": "auto"
+  },
+  "scenario": {
+    "activationDeadline": "2000000000",
+    "uri": "ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
+    "amounts": "(i+1) ETH for milestone i",
+    "note": "fresh deployment, one funded warm-up agreement first; gasUsed from receipts"
+  },
+  "operations": [
+    {
+      "id": "G-01a",
+      "operation": "createAgreement",
+      "inputs": "1 milestone",
+      "gasUsed": 256491
+    },
+    {
+      "id": "G-01",
+      "operation": "createAgreement",
+      "inputs": "3 milestones",
+      "gasUsed": 355035
+    },
+    {
+      "id": "G-01b",
+      "operation": "createAgreement",
+      "inputs": "5 milestones",
+      "gasUsed": 453595
+    },
+    {
+      "id": "G-01c",
+      "operation": "createAgreement",
+      "inputs": "10 milestones",
+      "gasUsed": 699999
+    },
+    {
+      "id": "X-01",
+      "operation": "acceptAgreement",
+      "inputs": "3 milestones, Proposed -> Accepted",
+      "gasUsed": 40820
+    },
+    {
+      "id": "G-02",
+      "operation": "fund",
+      "inputs": "3 milestones (6 ETH), Accepted -> Active",
+      "gasUsed": 92237
+    },
+    {
+      "id": "G-02a",
+      "operation": "fund",
+      "inputs": "1 milestone (1 ETH), Proposed -> Funded",
+      "gasUsed": 87585
+    },
+    {
+      "id": "X-02",
+      "operation": "acceptAgreement",
+      "inputs": "1 milestone, Funded -> Active",
+      "gasUsed": 47415
+    },
+    {
+      "id": "G-03",
+      "operation": "submitMilestone",
+      "inputs": "m0, first submission, 66-char URI",
+      "gasUsed": 106848
+    },
+    {
+      "id": "G-04",
+      "operation": "approveMilestone",
+      "inputs": "m0 (not last)",
+      "gasUsed": 116709
+    },
+    {
+      "id": "G-05",
+      "operation": "claim",
+      "inputs": "recipient, 1 ETH (first claim)",
+      "gasUsed": 60977
+    },
+    {
+      "id": "G-06a",
+      "operation": "openDispute",
+      "inputs": "funder, m1 Submitted, 66-char URI",
+      "gasUsed": 193292
+    },
+    {
+      "id": "X-03",
+      "operation": "submitDisputeEvidence",
+      "inputs": "recipient, 66-char URI",
+      "gasUsed": 67344
+    },
+    {
+      "id": "G-06b",
+      "operation": "resolveDispute",
+      "inputs": "split 0.5 ETH / 1.5 ETH",
+      "gasUsed": 181547
+    },
+    {
+      "id": "X-04",
+      "operation": "claim",
+      "inputs": "funder refund 1.5 ETH (first funder claim)",
+      "gasUsed": 60967
+    },
+    {
+      "id": "X-05",
+      "operation": "rejectMilestone",
+      "inputs": "m2, 66-char URI",
+      "gasUsed": 63736
+    },
+    {
+      "id": "X-06",
+      "operation": "submitMilestone",
+      "inputs": "m2 resubmission after rejection",
+      "gasUsed": 70006
+    },
+    {
+      "id": "X-07",
+      "operation": "approveAfterReviewTimeout",
+      "inputs": "m2, last milestone -> agreement Completed",
+      "gasUsed": 91281
+    },
+    {
+      "id": "X-08",
+      "operation": "reclaimExpiredMilestone",
+      "inputs": "1-milestone agreement, Pending past due date -> Completed",
+      "gasUsed": 137124
+    },
+    {
+      "id": "X-09",
+      "operation": "resolveByTimeout",
+      "inputs": "5000 bps split of 1 ETH",
+      "gasUsed": 193205
+    }
+  ],
+  "deployment": {
+    "EscrowGovernance": {
+      "gasUsed": 1178945,
+      "runtimeBytes": 4578,
+      "initBytes": 5368
+    },
+    "ProjectRegistry": {
+      "gasUsed": 1730417,
+      "runtimeBytes": 7750,
+      "initBytes": 7958
+    },
+    "MilestoneEscrow": {
+      "gasUsed": 2424019,
+      "runtimeBytes": 10965,
+      "initBytes": 11345
+    },
+    "DisputeResolver": {
+      "gasUsed": 1245204,
+      "runtimeBytes": 5434,
+      "initBytes": 6240
+    },
+    "wiring:setEscrow": {
+      "gasUsed": 55003,
+      "runtimeBytes": 0,
+      "initBytes": 0
+    },
+    "wiring:setDisputeResolver": {
+      "gasUsed": 55683,
+      "runtimeBytes": 0,
+      "initBytes": 0
+    }
+  },
+  "lifecycle": {
+    "happyPath5": 1636270,
+    "happyPath1": 681630,
+    "happyPath3": 1158948
+  },
+  "reproduce": "cd packages/contracts; GAS_BENCH_OUT=<file> npx hardhat test nodejs test/gas/benchmark.test.ts --gas-stats-json <file2>",
+  "recordedAt": "2026-11-27",
+  "gasStatsJson": {
+    "contracts": {
+      "contracts/disputes/DisputeResolver.sol:DisputeResolver": {
+        "sourceName": "contracts/disputes/DisputeResolver.sol",
+        "contractName": "DisputeResolver",
+        "proxyChain": [],
+        "deployment": {
+          "min": 1245204,
+          "max": 1245204,
+          "avg": 1245204,
+          "median": 1245204,
+          "count": 1,
+          "runtimeSize": 5434
+        },
+        "functions": {
+          "disputeCount": {
+            "min": 23368,
+            "max": 23368,
+            "avg": 23368,
+            "median": 23368,
+            "count": 2
+          },
+          "openDispute": {
+            "min": 176293,
+            "max": 193292,
+            "avg": 184793,
+            "median": 184793,
+            "count": 2
+          },
+          "resolveByTimeout": {
+            "min": 193205,
+            "max": 193205,
+            "avg": 193205,
+            "median": 193205,
+            "count": 1
+          },
+          "resolveDispute": {
+            "min": 181547,
+            "max": 181547,
+            "avg": 181547,
+            "median": 181547,
+            "count": 1
+          },
+          "submitDisputeEvidence": {
+            "min": 67344,
+            "max": 67344,
+            "avg": 67344,
+            "median": 67344,
+            "count": 1
+          }
+        }
+      },
+      "contracts/escrow/MilestoneEscrow.sol:MilestoneEscrow": {
+        "sourceName": "contracts/escrow/MilestoneEscrow.sol",
+        "contractName": "MilestoneEscrow",
+        "proxyChain": [],
+        "deployment": {
+          "min": 2424019,
+          "max": 2424019,
+          "avg": 2424019,
+          "median": 2424019,
+          "count": 1,
+          "runtimeSize": 10965
+        },
+        "functions": {
+          "approveAfterReviewTimeout": {
+            "min": 91281,
+            "max": 91281,
+            "avg": 91281,
+            "median": 91281,
+            "count": 1
+          },
+          "approveMilestone": {
+            "min": 82521,
+            "max": 124269,
+            "avg": 98464,
+            "median": 90081,
+            "count": 10
+          },
+          "claim": {
+            "min": 60967,
+            "max": 60977,
+            "avg": 60975,
+            "median": 60977,
+            "count": 5
+          },
+          "disputeResolver": {
+            "min": 23509,
+            "max": 23509,
+            "avg": 23509,
+            "median": 23509,
+            "count": 1
+          },
+          "fund": {
+            "min": 87585,
+            "max": 109337,
+            "avg": 94312,
+            "median": 92237,
+            "count": 6
+          },
+          "reclaimExpiredMilestone": {
+            "min": 137124,
+            "max": 137124,
+            "avg": 137124,
+            "median": 137124,
+            "count": 1
+          },
+          "rejectMilestone": {
+            "min": 63724,
+            "max": 63736,
+            "avg": 63730,
+            "median": 63730,
+            "count": 2
+          },
+          "setDisputeResolver": {
+            "min": 55683,
+            "max": 55683,
+            "avg": 55683,
+            "median": 55683,
+            "count": 1
+          },
+          "submitMilestone": {
+            "min": 70006,
+            "max": 106860,
+            "avg": 104223,
+            "median": 106860,
+            "count": 14
+          }
+        }
+      },
+      "contracts/governance/EscrowGovernance.sol:EscrowGovernance": {
+        "sourceName": "contracts/governance/EscrowGovernance.sol",
+        "contractName": "EscrowGovernance",
+        "proxyChain": [],
+        "deployment": {
+          "min": 1178945,
+          "max": 1178945,
+          "avg": 1178945,
+          "median": 1178945,
+          "count": 1,
+          "runtimeSize": 4578
+        },
+        "functions": {
+          "ARBITRATOR_ROLE": {
+            "min": 21370,
+            "max": 21370,
+            "avg": 21370,
+            "median": 21370,
+            "count": 1
+          },
+          "grantRole": {
+            "min": 51597,
+            "max": 51597,
+            "avg": 51597,
+            "median": 51597,
+            "count": 2
+          }
+        }
+      },
+      "contracts/registry/ProjectRegistry.sol:ProjectRegistry": {
+        "sourceName": "contracts/registry/ProjectRegistry.sol",
+        "contractName": "ProjectRegistry",
+        "proxyChain": [],
+        "deployment": {
+          "min": 1730417,
+          "max": 1730417,
+          "avg": 1730417,
+          "median": 1730417,
+          "count": 1,
+          "runtimeSize": 7750
+        },
+        "functions": {
+          "acceptAgreement": {
+            "min": 40808,
+            "max": 47415,
+            "avg": 41915,
+            "median": 40820,
+            "count": 6
+          },
+          "agreementCount": {
+            "min": 23402,
+            "max": 23402,
+            "avg": 23402,
+            "median": 23402,
+            "count": 7
+          },
+          "createAgreement": {
+            "min": 256491,
+            "max": 699999,
+            "avg": 392683,
+            "median": 355035,
+            "count": 7
+          },
+          "escrow": {
+            "min": 23466,
+            "max": 23466,
+            "avg": 23466,
+            "median": 23466,
+            "count": 1
+          },
+          "getAgreement": {
+            "min": 40759,
+            "max": 40759,
+            "avg": 40759,
+            "median": 40759,
+            "count": 7
+          },
+          "setEscrow": {
+            "min": 55003,
+            "max": 55003,
+            "avg": 55003,
+            "median": 55003,
+            "count": 1
+          },
+          "statusOf": {
+            "min": 26037,
+            "max": 26037,
+            "avg": 26037,
+            "median": 26037,
+            "count": 2
+          }
+        }
+      }
+    }
+  }
+}

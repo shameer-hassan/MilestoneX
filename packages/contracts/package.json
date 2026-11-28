@@ -1,0 +1,48 @@
+{
+  "name": "@milestonex/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MilestoneX smart contracts (Hardhat 3, Solidity 0.8.38, OpenZeppelin 5.6.1)",
+  "type": "module",
+  "scripts": {
+    "build": "hardhat build",
+    "compile": "hardhat build",
+    "test": "hardhat test",
+    "test:nodejs": "hardhat test nodejs",
+    "test:reconcile": "hardhat test nodejs test/indexer.reconciliation.test.ts",
+    "test:solidity": "hardhat test solidity",
+    "coverage": "hardhat test --coverage",
+    "gas": "hardhat test --gas-stats",
+    "gas:json": "hardhat test --gas-stats --gas-stats-json gas-stats.json",
+    "typecheck": "hardhat build && tsc --noEmit",
+    "clean": "hardhat clean",
+    "node": "hardhat node",
+    "deploy:local": "hardhat run scripts/deploy.ts --network localhost",
+    "deploy:sepolia": "hardhat run scripts/deploy.ts --network sepolia",
+    "smoke:sepolia": "hardhat run scripts/sepolia-smoke.ts --network sepolia",
+    "check:sepolia": "hardhat run scripts/check-sepolia.ts --network sepolia",
+    "verify:sepolia": "hardhat run scripts/verify-sepolia.ts --network sepolia",
+    "seed:local": "hardhat run scripts/seed-local.ts --network localhost",
+    "slither:build": "hardhat build --no-tests --quiet"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "5.6.1"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ignition": "3.1.10",
+    "@nomicfoundation/hardhat-ignition-viem": "3.1.6",
+    "@nomicfoundation/hardhat-keystore": "3.1.2",
+    "@nomicfoundation/hardhat-network-helpers": "3.0.12",
+    "@nomicfoundation/hardhat-node-test-runner": "3.1.2",
+    "@nomicfoundation/hardhat-toolbox-viem": "5.0.7",
+    "@nomicfoundation/hardhat-verify": "3.1.5",
+    "@nomicfoundation/hardhat-viem": "3.1.0",
+    "@nomicfoundation/hardhat-viem-assertions": "3.1.5",
+    "@nomicfoundation/ignition-core": "3.1.11",
+    "@types/node": "24.19.2",
+    "forge-std": "github:foundry-rs/forge-std#v1.17.0",
+    "hardhat": "3.22.0",
+    "typescript": "6.0.3",
+    "viem": "catalog:"
+  }
+}

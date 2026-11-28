@@ -1,0 +1,10 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "services/*"
+catalog:
+  viem: 2.58.6
+allowBuilds:
+  esbuild: false
+  sharp: false
+  unrs-resolver: false

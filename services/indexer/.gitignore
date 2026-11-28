@@ -1,0 +1,7 @@
+node_modules
+.envio
+generated
+build
+.env
+.env.*
+!.env.example

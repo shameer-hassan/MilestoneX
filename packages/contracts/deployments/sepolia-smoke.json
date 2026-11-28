@@ -1,0 +1,501 @@
+{
+  "schemaVersion": 1,
+  "network": "sepolia",
+  "chainId": 11155111,
+  "ranAt": "2026-11-27T01:47:44.774Z",
+  "success": false,
+  "contracts": {
+    "EscrowGovernance": "0xc929b861a2e0cffe8447887fd767fea1f5422e2c",
+    "ProjectRegistry": "0x95f616403da0516c9a48b8e0868da6f9befacbf4",
+    "MilestoneEscrow": "0xeab67b7e5bfd3285409c4231cd5e56dea7034773",
+    "DisputeResolver": "0x2e2cf2a8c8558fa59ea79f46ecaf703a2c02d70d"
+  },
+  "accounts": {
+    "deployerAdmin": {
+      "address": "0x4648a6df72b16cc3ce049447e069db93fee60c59",
+      "roles": [
+        "DEFAULT_ADMIN_ROLE",
+        "ARBITRATOR_MANAGER_ROLE"
+      ]
+    },
+    "funder": {
+      "address": "0xEE732Dc4773E757B5B08aFeBd665be45B3e38b95",
+      "roles": [
+        "funder",
+        "approver"
+      ]
+    },
+    "recipient": {
+      "address": "0x5535398FAC9686E026739172637D1aa40D0867F4",
+      "roles": [
+        "recipient"
+      ]
+    },
+    "arbitrator": {
+      "address": "0x9236571E343174a4101A8215fA699619aD665884",
+      "roles": [
+        "arbitrator",
+        "ARBITRATOR_ROLE"
+      ]
+    }
+  },
+  "transactions": [
+    {
+      "step": "fund-ephemeral-funder",
+      "from": "0x4648a6df72b16cc3ce049447e069db93fee60c59",
+      "to": "0xee732dc4773e757b5b08afebd665be45b3e38b95",
+      "txHash": "0x6205fef6bc2a88a722b31f2de762c90d3e2b2fb4457356b32339e29ccbf99e19",
+      "blockNumber": 12220274,
+      "gasUsed": "204600",
+      "events": []
+    },
+    {
+      "step": "fund-ephemeral-recipient",
+      "from": "0x4648a6df72b16cc3ce049447e069db93fee60c59",
+      "to": "0x5535398fac9686e026739172637d1aa40d0867f4",
+      "txHash": "0xf67cb3136d22fce8985611119554b66a5432980a9055ec1d376e6e3116122919",
+      "blockNumber": 12220275,
+      "gasUsed": "204600",
+      "events": []
+    },
+    {
+      "step": "fund-ephemeral-arbitrator",
+      "from": "0x4648a6df72b16cc3ce049447e069db93fee60c59",
+      "to": "0x9236571e343174a4101a8215fa699619ad665884",
+      "txHash": "0x6a19768420a2fa1682e9f4af422b61122b48c417dc5ece8f90e2d62352eee7e5",
+      "blockNumber": 12220277,
+      "gasUsed": "204600",
+      "events": []
+    },
+    {
+      "step": "grant-arbitrator-role",
+      "from": "0x4648a6df72b16cc3ce049447e069db93fee60c59",
+      "to": "0xc929b861a2e0cffe8447887fd767fea1f5422e2c",
+      "txHash": "0x2e4cc0c5df3f02b5013179fcd2fb1f84e781925759f8dd50869aca657c2b5dd9",
+      "blockNumber": 12220278,
+      "gasUsed": "133617",
+      "events": [
+        "RoleGranted"
+      ]
+    },
+    {
+      "step": "A-createAgreement",
+      "from": "0xEE732Dc4773E757B5B08aFeBd665be45B3e38b95",
+      "to": "0x95f616403da0516c9a48b8e0868da6f9befacbf4",
+      "txHash": "0x9d7bd5953c98853fc73faaac43b50d2ac81933988a4662958519509e16d74b7a",
+      "blockNumber": 12220279,
+      "gasUsed": "1373113",
+      "events": [
+        "AgreementCreated",
+        "MilestoneDefined",
+        "MilestoneDefined"
+      ]
+    },
+    {
+      "step": "A-acceptAgreement",
+      "from": "0x5535398FAC9686E026739172637D1aa40D0867F4",
+      "to": "0x95f616403da0516c9a48b8e0868da6f9befacbf4",
+      "txHash": "0x82b983e68141731f0ea458ebdd10bf4429ccf078232d8e4e7756071eb8369526",
+      "blockNumber": 12220280,
+      "gasUsed": "42420",
+      "events": [
+        "AgreementAccepted"
+      ]
+    },
+    {
+      "step": "A-fund",
+      "from": "0xEE732Dc4773E757B5B08aFeBd665be45B3e38b95",
+      "to": "0xeab67b7e5bfd3285409c4231cd5e56dea7034773",
+      "txHash": "0x709832f8c8d17d17a26a1067e19c0dcd5a733c7215d51dc5dc37323844f6bdd0",
+      "blockNumber": 12220282,
+      "gasUsed": "300577",
+      "events": [
+        "EscrowFunded",
+        "AgreementActivated"
+      ]
+    },
+    {
+      "step": "A-submit-m0",
+      "from": "0x5535398FAC9686E026739172637D1aa40D0867F4",
+      "to": "0xeab67b7e5bfd3285409c4231cd5e56dea7034773",
+      "txHash": "0x6a4b315478a107d7de3ed3d5352059c4274c6230d0bc17c108d45e5a2a13c740",
+      "blockNumber": 12220283,
+      "gasUsed": "277588",
+      "events": [
+        "MilestoneSubmitted"
+      ]
+    },
+    {
+      "step": "A-approve-m0",
+      "from": "0xEE732Dc4773E757B5B08aFeBd665be45B3e38b95",
+      "to": "0xeab67b7e5bfd3285409c4231cd5e56dea7034773",
+      "txHash": "0xc486dff8edda389697ade6d530806e7caf043f6988288a1091838cad0ba3bd8f",
+      "blockNumber": 12220284,
+      "gasUsed": "301949",
+      "events": [
+        "MilestoneApproved",
+        "FundsCredited"
+      ]
+    },
+    {
+      "step": "A-submit-m1",
+      "from": "0x5535398FAC9686E026739172637D1aa40D0867F4",
+      "to": "0xeab67b7e5bfd3285409c4231cd5e56dea7034773",
+      "txHash": "0x37c37ffb2175e3a72a4b63597235be64bf8c537237652616a5fb1e9e0976cac0",
+      "blockNumber": 12220286,
+      "gasUsed": "277600",
+      "events": [
+        "MilestoneSubmitted"
+      ]
+    },
+    {
+      "step": "A-approve-m1",
+      "from": "0xEE732Dc4773E757B5B08aFeBd665be45B3e38b95",
+      "to": "0xeab67b7e5bfd3285409c4231cd5e56dea7034773",
+      "txHash": "0xc2492d14674e29a9431ebcac00eebab98fb70ec7698b238ab043647b258c4ce1",
+      "blockNumber": 12220287,
+      "gasUsed": "120981",
+      "events": [
+        "MilestoneApproved",
+        "FundsCredited",
+        "AgreementCompleted"
+      ]
+    },
+    {
+      "step": "A-claim",
+      "from": "0x5535398FAC9686E026739172637D1aa40D0867F4",
+      "to": "0xeab67b7e5bfd3285409c4231cd5e56dea7034773",
+      "txHash": "0x98ef5de9430e081ffc69da9337b56f337cf8431bdd272255ed077efa11350ac8",
+      "blockNumber": 12220288,
+      "gasUsed": "61502",
+      "events": [
+        "PaymentClaimed"
+      ]
+    },
+    {
+      "step": "B-createAgreement",
+      "from": "0xEE732Dc4773E757B5B08aFeBd665be45B3e38b95",
+      "to": "0x95f616403da0516c9a48b8e0868da6f9befacbf4",
+      "txHash": "0xd4db1201f6067a0ae42917492d9035e39c5ae3d7da5405b1200e5706659e851e",
+      "blockNumber": 12220289,
+      "gasUsed": "1049971",
+      "events": [
+        "AgreementCreated",
+        "MilestoneDefined"
+      ]
+    },
+    {
+      "step": "B-acceptAgreement",
+      "from": "0x5535398FAC9686E026739172637D1aa40D0867F4",
+      "to": "0x95f616403da0516c9a48b8e0868da6f9befacbf4",
+      "txHash": "0x56c60909f1651e687d688d1a6bab5f274c79d82468b1ee3c805b4cca95f4408d",
+      "blockNumber": 12220290,
+      "gasUsed": "42420",
+      "events": [
+        "AgreementAccepted"
+      ]
+    }
+  ],
+  "eventCounts": {
+    "RoleGranted": 1,
+    "AgreementCreated": 2,
+    "MilestoneDefined": 3,
+    "AgreementAccepted": 2,
+    "EscrowFunded": 1,
+    "AgreementActivated": 1,
+    "MilestoneSubmitted": 2,
+    "MilestoneApproved": 2,
+    "FundsCredited": 2,
+    "AgreementCompleted": 1,
+    "PaymentClaimed": 1
+  },
+  "totalTransactions": 14,
+  "deployerBalanceBeforeWei": "101453901420398751",
+  "deployerBalanceAfterWei": "99820275712225744",
+  "totalEthSpent": "0.001633625708173007",
+  "ephemeralDustWei": {
+    "funder": "599999608502879",
+    "recipient": "900000831506940",
+    "arbitrator": "704400000"
+  },
+  "error": "The total cost (gas * gas fee + value) of executing this transaction exceeds the balance of the account.\n\nThis error could arise when the account does not have enough funds to:\n - pay for the total gas fee,\n - pay for the value to send.\n \nThe cost of the transaction is calculated as `gas * gas fee + value`, where:\n - `gas` is the amount of gas needed for transaction to execute,\n - `gas fee` is the gas fee,\n - `value` is the amount of ether to send to the recipient.\n \nRequest Arguments:\n  from:   0xEE732Dc4773E757B5B08aFeBd665be45B3e38b95\n  to:     0xeab67b7e5bfd3285409c4231cd5e56dea7034773\n  value:  0.0006 ETH\n  data:   0xca1d209d0000000000000000000000000000000000000000000000000000000000000002\n \nContract Call:\n  address:   0xeab67b7e5bfd3285409c4231cd5e56dea7034773\n  function:  fund(uint256 agreementId)\n  args:          (2)\n  sender:    0xEE732Dc4773E757B5B08aFeBd665be45B3e38b95\n\nDocs: https://viem.sh/docs/contract/writeContract\nDetails: insufficient funds for gas * price + value: have 599999608502879 want 600000000000000\nVersion: viem@2.58.6",
+  "note": "Run 1 (the only run). Agreement 1 completed fully. Agreement 2 reached Accepted but the funder ran out of gas buffer before fund(), so scenario B (dispute) was NOT exercised. The sweep transactions timed out (fee too low); ephemeral keys were in memory only, so the dust in ephemeralDustWei is unrecoverable. Script buffers and sweep fee were fixed afterwards but not re-run.",
+  "agreements": {
+    "A": {
+      "agreementId": "1",
+      "milestoneAmountsWei": [
+        "500000000000000",
+        "400000000000000"
+      ],
+      "expectedAgreementStatus": "Completed",
+      "expectedMilestoneStatuses": [
+        "Approved",
+        "Approved"
+      ],
+      "recipientClaimedWei": "900000000000000",
+      "termsAcceptedBy": "0x5535398FAC9686E026739172637D1aa40D0867F4"
+    },
+    "B": {
+      "agreementId": "2",
+      "milestoneAmountsWei": [
+        "600000000000000"
+      ],
+      "expectedAgreementStatus": "Accepted (unfunded; nothing else happened)",
+      "expectedMilestoneStatuses": [
+        "Pending"
+      ]
+    }
+  },
+  "expectedIndexerEventCounts": {
+    "RoleGranted": 1,
+    "AgreementCreated": 2,
+    "MilestoneDefined": 3,
+    "AgreementAccepted": 2,
+    "EscrowFunded": 1,
+    "AgreementActivated": 1,
+    "MilestoneSubmitted": 2,
+    "MilestoneApproved": 2,
+    "FundsCredited": 2,
+    "AgreementCompleted": 1,
+    "PaymentClaimed": 1
+  },
+  "disputeRun": {
+    "ranAt": "2026-11-27T02:10:43.481Z",
+    "success": false,
+    "fee": {
+      "baseFeeWei": "108477",
+      "priorityWei": "2",
+      "ethGasPriceWei": "108479",
+      "feeUsedWei": "2000000000"
+    },
+    "accounts": {
+      "deployerAdmin": {
+        "address": "0x4648a6df72b16cc3ce049447e069db93fee60c59",
+        "roles": [
+          "DEFAULT_ADMIN_ROLE",
+          "ARBITRATOR_MANAGER_ROLE"
+        ]
+      },
+      "funder": {
+        "address": "0xBD0cbfb5F668DB40B144475277625597f46B9d71",
+        "roles": [
+          "funder",
+          "approver"
+        ]
+      },
+      "recipient": {
+        "address": "0x99c6dD228420a9639b594D550b77964fAE18BF98",
+        "roles": [
+          "recipient"
+        ]
+      },
+      "arbitrator": {
+        "address": "0xFBce391a59255ecc20F82883017Dd8C35C72aBe1",
+        "roles": [
+          "arbitrator",
+          "ARBITRATOR_ROLE (revoked at end of run)"
+        ]
+      }
+    },
+    "transactions": [
+      {
+        "step": "fund-ephemeral-funder",
+        "from": "0x4648a6df72b16cc3ce049447e069db93fee60c59",
+        "to": "0xbd0cbfb5f668db40b144475277625597f46b9d71",
+        "txHash": "0x81d361009a565114a1f500ea04410ca1582263ac1546d34ac5b6185771677273",
+        "blockNumber": 12220428,
+        "gasUsed": "204600",
+        "events": []
+      },
+      {
+        "step": "fund-ephemeral-recipient",
+        "from": "0x4648a6df72b16cc3ce049447e069db93fee60c59",
+        "to": "0x99c6dd228420a9639b594d550b77964fae18bf98",
+        "txHash": "0x3f40431b14b7fd402a47ebab49766d0c457e004bafa5e1a37298ecdf456abe4a",
+        "blockNumber": 12220429,
+        "gasUsed": "204600",
+        "events": []
+      },
+      {
+        "step": "fund-ephemeral-arbitrator",
+        "from": "0x4648a6df72b16cc3ce049447e069db93fee60c59",
+        "to": "0xfbce391a59255ecc20f82883017dd8c35c72abe1",
+        "txHash": "0x7da1f30bf786f266c0d0d51bfc3e0c04b7a1450c15366a440c164f97b1c95f1b",
+        "blockNumber": 12220430,
+        "gasUsed": "204600",
+        "events": []
+      },
+      {
+        "step": "grant-arbitrator-role",
+        "from": "0x4648a6df72b16cc3ce049447e069db93fee60c59",
+        "to": "0xc929b861a2e0cffe8447887fd767fea1f5422e2c",
+        "txHash": "0xc49f248f0b94dc044c9d647500d9275e752d15bccca09df1d2323a3a0f84ab34",
+        "blockNumber": 12220431,
+        "gasUsed": "133617",
+        "events": [
+          "RoleGranted"
+        ]
+      },
+      {
+        "step": "D-createAgreement",
+        "from": "0xBD0cbfb5F668DB40B144475277625597f46B9d71",
+        "to": "0x95f616403da0516c9a48b8e0868da6f9befacbf4",
+        "txHash": "0x5fb2f59694cd56a64d2060f9e9abdd180626003a793f6d704791eb8c879a7083",
+        "blockNumber": 12220432,
+        "gasUsed": "1049983",
+        "events": [
+          "AgreementCreated",
+          "MilestoneDefined"
+        ]
+      },
+      {
+        "step": "D-acceptAgreement",
+        "from": "0x99c6dD228420a9639b594D550b77964fAE18BF98",
+        "to": "0x95f616403da0516c9a48b8e0868da6f9befacbf4",
+        "txHash": "0x9205e43bcec3c0a168d64eff8bfd87e82d29b72a5bf39a10787cf944bae6308d",
+        "blockNumber": 12220433,
+        "gasUsed": "42420",
+        "events": [
+          "AgreementAccepted"
+        ]
+      },
+      {
+        "step": "D-fund",
+        "from": "0xBD0cbfb5F668DB40B144475277625597f46B9d71",
+        "to": "0xeab67b7e5bfd3285409c4231cd5e56dea7034773",
+        "txHash": "0xe326c01fe8281d25cbfb710dac4cfa16151b2a0085112f94345262028849bb44",
+        "blockNumber": 12220434,
+        "gasUsed": "300577",
+        "events": [
+          "EscrowFunded",
+          "AgreementActivated"
+        ]
+      },
+      {
+        "step": "D-submit-m0",
+        "from": "0x99c6dD228420a9639b594D550b77964fAE18BF98",
+        "to": "0xeab67b7e5bfd3285409c4231cd5e56dea7034773",
+        "txHash": "0xef8a74e788f283c9afd2d1468f61628fe64fa1808b823bd1e675f729a6aa1d25",
+        "blockNumber": 12220436,
+        "gasUsed": "277588",
+        "events": [
+          "MilestoneSubmitted"
+        ]
+      },
+      {
+        "step": "D-reject-m0",
+        "from": "0xBD0cbfb5F668DB40B144475277625597f46B9d71",
+        "to": "0xeab67b7e5bfd3285409c4231cd5e56dea7034773",
+        "txHash": "0x410a7ac3a6db6e5ac4469b46838819f7563c7ac928d079820f4286fd5d3524d1",
+        "blockNumber": 12220438,
+        "gasUsed": "65736",
+        "events": [
+          "MilestoneRejected"
+        ]
+      },
+      {
+        "step": "D-openDispute",
+        "from": "0x99c6dD228420a9639b594D550b77964fAE18BF98",
+        "to": "0x2e2cf2a8c8558fa59ea79f46ecaf703a2c02d70d",
+        "txHash": "0xe45fa0e3c11852dd6033baf303a640f9e54f80ae39912cd0265159409371b152",
+        "blockNumber": 12220439,
+        "gasUsed": "635705",
+        "events": [
+          "MilestoneDisputed",
+          "DisputeOpened"
+        ]
+      },
+      {
+        "step": "D-disputeEvidence-recipient",
+        "from": "0x99c6dD228420a9639b594D550b77964fAE18BF98",
+        "to": "0x2e2cf2a8c8558fa59ea79f46ecaf703a2c02d70d",
+        "txHash": "0xac53affcc8fa9ac610a9dbb8eaf5718bce71cd5d953b7ac78f2c5651d780aaf2",
+        "blockNumber": 12220440,
+        "gasUsed": "69344",
+        "events": [
+          "DisputeEvidenceSubmitted"
+        ]
+      },
+      {
+        "step": "D-disputeEvidence-funder",
+        "from": "0xBD0cbfb5F668DB40B144475277625597f46B9d71",
+        "to": "0x2e2cf2a8c8558fa59ea79f46ecaf703a2c02d70d",
+        "txHash": "0xfbb36d76e4bf632b66ad8af91f7b5c304e59ee4083b33e89fee99e0c270797d1",
+        "blockNumber": 12220441,
+        "gasUsed": "69286",
+        "events": [
+          "DisputeEvidenceSubmitted"
+        ]
+      },
+      {
+        "step": "sweep-funder",
+        "from": "0xBD0cbfb5F668DB40B144475277625597f46B9d71",
+        "to": "0x4648a6df72b16cc3ce049447e069db93fee60c59",
+        "txHash": "0xf4eea60bb963214471d65a34eeafa7d50667bb5ac4791070412bff3669d7b9b7",
+        "blockNumber": 12220443,
+        "gasUsed": "21000",
+        "events": []
+      },
+      {
+        "step": "sweep-recipient",
+        "from": "0x99c6dD228420a9639b594D550b77964fAE18BF98",
+        "to": "0x4648a6df72b16cc3ce049447e069db93fee60c59",
+        "txHash": "0x1cd122445a6fdc70a2f5b57fa33c7b32535a14a194b26de59112027d9fe2dc7c",
+        "blockNumber": 12220444,
+        "gasUsed": "21000",
+        "events": []
+      },
+      {
+        "step": "sweep-arbitrator",
+        "from": "0xFBce391a59255ecc20F82883017Dd8C35C72aBe1",
+        "to": "0x4648a6df72b16cc3ce049447e069db93fee60c59",
+        "txHash": "0xf70149d120b7c1d8f0afac4bcadec3a499fc056e60a5268f93b95110766b692a",
+        "blockNumber": 12220445,
+        "gasUsed": "21000",
+        "events": []
+      }
+    ],
+    "eventCounts": {
+      "RoleGranted": 1,
+      "AgreementCreated": 1,
+      "MilestoneDefined": 1,
+      "AgreementAccepted": 1,
+      "EscrowFunded": 1,
+      "AgreementActivated": 1,
+      "MilestoneSubmitted": 1,
+      "MilestoneRejected": 1,
+      "MilestoneDisputed": 1,
+      "DisputeOpened": 1,
+      "DisputeEvidenceSubmitted": 2
+    },
+    "totalTransactions": 15,
+    "deployerBalanceBeforeWei": "99820275712225744",
+    "deployerBalanceAfterWei": "98195959279026961",
+    "totalEthSpent": "0.001624316433198783",
+    "sweep": {
+      "funder": "swept 0.004565319987688163 ETH in 0xf4eea60bb963214471d65a34eeafa7d50667bb5ac4791070412bff3669d7b9b7",
+      "recipient": "swept 0.002665851481442161 ETH in 0x1cd122445a6fdc70a2f5b57fa33c7b32535a14a194b26de59112027d9fe2dc7c",
+      "arbitrator": "swept 0.000997955742213008 ETH in 0xf70149d120b7c1d8f0afac4bcadec3a499fc056e60a5268f93b95110766b692a"
+    },
+    "ephemeralDustWei": {
+      "funder": "41997882717000",
+      "recipient": "41997970518000",
+      "arbitrator": "41997799872000"
+    },
+    "error": "D-resolveDispute reverted (0xbe0f05a71c2686cfc5eca7b5efb87518941f2e225e965423235b28739efb987d)",
+    "failedTransaction": {
+      "step": "D-resolveDispute",
+      "from": "0xFBce391a59255ecc20F82883017Dd8C35C72aBe1",
+      "txHash": "0xbe0f05a71c2686cfc5eca7b5efb87518941f2e225e965423235b28739efb987d",
+      "blockNumber": 12220442,
+      "status": "reverted",
+      "gasLimit": "520000",
+      "gasUsed": "416952",
+      "diagnosis": "gas limit too low: eth_estimateGas for the same call now returns 593045 (> 520000 limit, a guess of 2x200k x1.3). Contract logic not at fault."
+    },
+    "state": {
+      "agreementId": "3",
+      "note": "see transactions; escrow still holds 0.0005 ETH, dispute open, resolveDispute reverted (out of gas), no claims, ARBITRATOR_ROLE not revoked (arbitrator key discarded)"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+# Hardhat 3 build output
+/artifacts
+/cache
+/types
+/coverage
+/dist
+# gas reports (generated; committed copies live under gas/ when curated in D3)
+/gas-stats.json
+/.gas-snapshot
+/snapshots
+# local ignition journals for the simulated chain
+/ignition/deployments/chain-31337
+# env
+.env
+.env.*
+!.env.example
