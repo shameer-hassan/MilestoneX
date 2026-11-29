@@ -15,7 +15,7 @@ export type DocumentFieldsOptions = {
   agreementId?: string;
   milestoneId?: string;
   /** Label for the free-text note, e.g. "Describe the delivered work". */
-  noteLabel?: string;
+  notelabelprop?: string;
   noteHint?: string;
   /** Files are optional; a note alone is accepted by the upload route. */
   testId: string;
@@ -86,7 +86,7 @@ export function useDocumentFields(opts: DocumentFieldsOptions) {
 
   const fields = (
     <div className="grid gap-4" data-testid={`${opts.testId}-doc`}>
-      <FormField label={opts.noteLabel ?? "Note"} hint={opts.noteHint} error={noteError}>
+      <FormField label={opts.notelabelprop ?? "Note"} hint={opts.noteHint} error={noteError}>
         {(p) => <Textarea {...p} value={note} onChange={(e) => setNote(e.target.value)} rows={4} data-testid={`${opts.testId}-note`} />}
       </FormField>
       <div className="grid gap-2">

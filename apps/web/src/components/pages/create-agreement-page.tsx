@@ -178,7 +178,7 @@ function CreateAgreementForm({ created, onCreated, onStartNew }: {
     queryFn: () => publicClient!.readContract({ address: getContracts(appChain.id).governance, abi: abis.governance, functionName: "isApprovedArbitrator", args: [arbitrator as Address] }) as Promise<boolean>,
   });
 
-  const doc = useDocumentFields({ kind: "metadata", noteLabel: "Anything else the parties should know (optional)", testId: "create-doc" });
+  const doc = useDocumentFields({ kind: "metadata", notelabelprop: "Anything else the parties should know (optional)", testId: "create-doc" });
   // Optional per-milestone specification file, keyed by the field-array row id so it follows its row on remove.
   const [specFiles, setSpecFiles] = React.useState<Record<string, File>>({});
   const hasSpecs = fields.some((f) => specFiles[f.id]);

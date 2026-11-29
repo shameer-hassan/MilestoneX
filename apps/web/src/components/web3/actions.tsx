@@ -107,19 +107,19 @@ function SimpleAction({ testId, action, title, description, confirmLabel, varian
 }
 
 /** Submit / resubmit evidence, reject with reason, open dispute: all follow upload -> hash -> transaction. */
-function DocumentAction({ snap, action, kind, contract, functionName, argsFor, title, description, noteLabel, variant, extra }: Common & {
+function DocumentAction({ snap, action, kind, contract, functionName, argsFor, title, description, notelabelprop, variant, extra }: Common & {
   kind: "evidence" | "reason" | "dispute-evidence" | "ruling";
   contract: "escrow" | "resolver";
   functionName: string;
   argsFor: (hash: `0x${string}`, uri: string) => unknown[];
-  title: string; description: string; noteLabel: string;
+  title: string; description: string; notelabelprop: string;
   variant?: "default" | "destructive" | "outline";
   extra?: { canSubmit?: boolean; children?: React.ReactNode; confirmLabel?: string; label?: string };
 }) {
   const id = snap.agreement.id.toString();
   const mid = action.milestoneId;
   const testId = action.disputeId !== undefined ? `action-${action.id}-${action.disputeId}` : mid !== undefined ? `action-${action.id}-${mid}` : `action-${action.id}`;
-  const doc = useDocumentFields({ kind, agreementId: id, milestoneId: mid?.toString(), noteLabel, testId });
+  const doc = useDocumentFields({ kind, agreementId: id, milestoneId: mid?.toString(), notelabelprop, testId });
   return (
     <TxDialog
       testId={testId}
@@ -161,7 +161,7 @@ function RulingAction({ snap, action }: Common) {
       argsFor={(hash, uri) => [action.disputeId, split.recipient, hash, uri]}
       title={`Rule on dispute #${action.disputeId}`}
       description="Decide how the disputed amount is split. Your written ruling is stored on IPFS and its hash is recorded on-chain."
-      noteLabel="Ruling (reasoning)"
+      notelabelprop="Ruling (reasoning)"
       extra={{
         canSubmit: split.valid && !typedError,
         confirmLabel: "Submit ruling",
@@ -241,20 +241,20 @@ export function ActionControl({ snap, action, indexerTermsHash }: Common) {
     case "resubmit":
       return <DocumentAction {...common} kind="evidence" contract="escrow" functionName="submitMilestone"
         argsFor={(hash, uri) => [id, BigInt(mid ?? 0), hash, uri]} title={`${action.label}, milestone ${(mid ?? 0) + 1}`}
-        description="Upload proof of delivery. The file goes to public IPFS; only its hash and link are recorded on-chain." noteLabel="Describe the delivered work" />;
+        description="Upload proof of delivery. The file goes to public IPFS; only its hash and link are recorded on-chain." notelabelprop="Describe the delivered work" />;
     case "reject":
       return <DocumentAction {...common} variant="destructive" kind="reason" contract="escrow" functionName="rejectMilestone"
         argsFor={(hash, uri) => [id, BigInt(mid ?? 0), hash, uri]} title={`Reject milestone ${(mid ?? 0) + 1}`}
-        description="Explain what is missing. The recipient can resubmit before the due date or open a dispute." noteLabel="Reason for rejection" />;
+        description="Explain what is missing. The recipient can resubmit before the due date or open a dispute." notelabelprop="Reason for rejection" />;
     case "dispute":
       return <DocumentAction {...common} variant="destructive" kind="evidence" contract="resolver" functionName="openDispute"
         argsFor={(hash, uri) => [id, BigInt(mid ?? 0), hash, uri]} title={`Open a dispute, milestone ${(mid ?? 0) + 1}`}
         description="The named arbitrator will decide how the milestone amount is split. State your case; it becomes public."
-        noteLabel="Your statement" />;
+        notelabelprop="Your statement" />;
     case "addEvidence":
       return <DocumentAction {...common} kind="dispute-evidence" contract="resolver" functionName="submitDisputeEvidence"
         argsFor={(hash, uri) => [action.disputeId, hash, uri]} title={`Add evidence to dispute #${action.disputeId}`}
-        description="Evidence is public and visible to the arbitrator." noteLabel="Evidence description" />;
+        description="Evidence is public and visible to the arbitrator." notelabelprop="Evidence description" />;
     case "resolve": return <RulingAction {...common} />;
     case "resolveByTimeout":
       return <SimpleAction testId={`action-resolveByTimeout-${action.disputeId}`} action={action} snap={snap} variant="outline" title={`Apply timeout split, dispute #${action.disputeId}`}
